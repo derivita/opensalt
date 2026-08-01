@@ -28,8 +28,12 @@ class CaseImportController extends AbstractController
     {
         $content = base64_decode($request->request->get('fileContent'));
 
-        $command = new ImportCaseJsonCommand($content, $user->getOrg(), $user);
-        $this->sendCommand($command);
+        try {
+            $command = new ImportCaseJsonCommand($content, $user->getOrg(), $user);
+            $this->sendCommand($command);
+        } catch (\Exception $e) {
+            return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         return new JsonResponse([
             'message' => 'Success',
