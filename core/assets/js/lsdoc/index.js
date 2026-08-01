@@ -315,9 +315,23 @@ var Import = (function () {
             success: function (response) {
                 location.reload();
             },
-            error: function () {
+            error: function (xhr) {
                 $('.tab-content').removeClass('hidden');
-                $('.case-error-msg').html('Error while importing the file');
+                var msg = 'Error while importing the file';
+                var detail = '';
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    detail = xhr.responseJSON.error;
+                } else if (xhr.responseText) {
+                    try {
+                        detail = JSON.parse(xhr.responseText).error || '';
+                    } catch (e) {
+                        detail = xhr.responseText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+                    }
+                }
+                if (detail) {
+                    msg += ': ' + detail;
+                }
+                $('.case-error-msg').text(msg);
                 $('.case-error-msg').removeClass('hidden');
                 $('.file-loading').addClass('hidden');
             }
